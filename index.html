@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Agendamento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body { padding-top: 20px; }
+        .container { max-width: 1200px; }
+        
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+            max-height: 400px; 
+            overflow-y: auto;  
+            padding-right: 10px; 
+        }
+        
+        .schedule-item {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .schedule-item.available {
+            background-color: #e6ffed; /* Verde claro para disponível */
+            cursor: pointer;
+        }
+        .schedule-item.unavailable {
+            background-color: #ffe6e6; /* Vermelho claro para indisponível */
+            color: #6c757d;
+        }
+
+        .schedule-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        .schedule-grid::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 4px;
+        }
+        .schedule-grid::-webkit-scrollbar-thumb {
+            background: #c1c1c1; 
+            border-radius: 4px;
+        }
+        .schedule-grid::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8; 
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="mb-4">
+            <h1 class="text-center">Sistema de Agendamento</h1>
+        </header>
+
+        <main>
+            <div id="alertContainer" class="mb-4" style="display: none;">
+                <div id="dbAlert" class="alert alert-danger" role="alert">
+                    </div>
+            </div>
+
+            <section id="agendamento-form" class="card mb-5">
+                <div class="card-header">
+                    <h2>Novo Agendamento</h2>
+                </div>
+                <div class="card-body">
+                    <form id="scheduleForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="clienteId" class="form-label">Cliente (ID)</label>
+                                <input type="number" class="form-control" id="clienteId" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="profissionalId" class="form-label">Profissional (ID)</label>
+                                <input type="number" class="form-control" id="profissionalId" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="servicoId" class="form-label">Serviço (ID)</label>
+                                <input type="number" class="form-control" id="servicoId" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="dataAgendamento" class="form-label">Data</label>
+                                <input type="date" class="form-control" id="dataAgendamento" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="horaAgendamento" class="form-label">Hora</label>
+                            <input type="time" class="form-control" id="horaAgendamento" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Agendar</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="grade-disponibilidade" class="card mb-5">
+                <div class="card-header">
+                    <h2>Grade de Disponibilidade</h2>
+                </div>
+                <div class="card-body">
+                    <input type="date" class="form-control mb-3" id="dataGrade" onchange="fetchGradeDisponibilidade()">
+                    <div id="gradeDisponibilidadeContent" class="schedule-grid">
+                        <p class="text-muted">Selecione uma data para ver a disponibilidade.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="agendamentos-confirmados" class="card">
+                <div class="card-header">
+                    <h2>Agendamentos Confirmados</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cliente</th>
+                                    <th>Profissional</th>
+                                    <th>Serviço</th>
+                                    <th>Data</th>
+                                    <th>Hora Início</th>
+                                    <th>Hora Fim</th>
+                                    <th>Valor</th>
+                                    <th>Status</th>
+                                    <th>Ações</th> </tr>
+                                </tr>
+                            </thead>
+                            <tbody id="agendamentosTableBody">
+                                <tr><td colspan="9" class="text-center">Carregando agendamentos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="mt-5 text-center text-muted">
+            <p>&copy; 2023 Sistema de Agendamento</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
